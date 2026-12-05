@@ -1,0 +1,20 @@
+const H=HOTEL,$=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+for(const[k,v]of Object.entries(H.cores||{}))document.documentElement.style.setProperty('--'+k,v);
+all('[data-t]').forEach(e=>e.textContent=H[e.dataset.t]||'');
+document.title=H.nome+' | Prévia modelo teste por Davy';
+all('[data-mapa]').forEach(a=>a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(H.nome+', '+H.endereco));
+const L=$('#ligar');H.telefone?L.href='tel:'+H.telefone:L.remove();
+const bg=(el,f)=>{if(f)el.style.backgroundImage=`url("${f}")`};bg($('[data-foto=capa]'),H.capa);
+H.quartos.forEach(q=>{$('#q').add(new Option(q.nome));const b=document.createElement('button');b.type='button';b.className='quarto';b.innerHTML='<i></i><span><b></b><small></small></span>';bg(b.querySelector('i'),q.foto);b.querySelector('b').textContent=q.nome;b.querySelector('small').textContent=q.desc;b.onclick=()=>{$('#q').value=q.nome;$('#reserva').scrollIntoView()};$('#lista').append(b)});
+H.itens.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('#itens').append(li)});
+if(!H.galeria?.length)$('#galsec').remove();else H.galeria.forEach(f=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<img loading="lazy" src="${f}" alt="Foto de ${H.nome}">`;b.onclick=()=>{$('#zoom img').src=f;$('#zoom').showModal()};$('#gal').append(b)});
+$('#zoom button').onclick=()=>$('#zoom').close();
+let n=2;all('[data-d]').forEach(b=>b.onclick=()=>{n=Math.min(10,Math.max(1,n+ +b.dataset.d));$('#n').value=n;limpa()});
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),i=$('#in'),o=$('#out'),hoje=new Date();
+i.min=i.value=iso(hoje);o.value=o.min=iso(new Date(+hoje+864e5));
+function limpa(){$('#res').hidden=$('#env').hidden=true}
+i.onchange=()=>{if(!i.value)return;const m=iso(new Date(Date.parse(i.value+'T12:00')+864e5));o.min=m;if(o.value<m)o.value=m;limpa()};o.onchange=$('#q').onchange=limpa;
+$('#reserva').onsubmit=e=>{e.preventDefault();const d=v=>v.split('-').reverse().join('/'),k=Math.round((Date.parse(o.value)-Date.parse(i.value))/864e5);
+const msg=`${$('#q').value}\n${d(i.value)} a ${d(o.value)} (${k} ${k>1?'noites':'noite'})\n${n} ${n>1?'hóspedes':'hóspede'}`;
+$('#res').textContent=msg+(H.whatsapp?'':'\nDemonstração: o envio é ativado com o WhatsApp do hotel.');$('#res').hidden=false;
+if(H.whatsapp){const a=$('#env');a.textContent='Enviar pelo WhatsApp';a.href=`https://wa.me/${H.whatsapp}?text=`+encodeURIComponent('Olá! Quero consultar uma reserva:\n'+msg);a.hidden=false}};
